@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>天空祭ブレイカーズ</title>
+<meta name="description" content="空に浮かぶ祭りの島で戦う、無料の3D対戦アクション。16キャラ、龍神ボス、ミニゲームつき。スマホ・キーボード・ゲームパッド対応。">
+<meta property="og:title" content="天空祭ブレイカーズ">
+<meta property="og:description" content="ふっとばせ、空のまつり! ブラウザですぐ遊べる3D対戦アクション。">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="An original 3D platform fighting game with a Japanese sky-festival theme. Players pick from sixteen fighters, six of them unlockable,, build up damage and launch opponents off floating islands, against CPUs or a second local player. Includes versus, an arcade run ending in a dragon boss, three minigames, a quest book with mastery levels and titles, and training, touch controls, remappable keyboard keys and gamepad. Also known as a platform fighter or party brawler; toon-shaded, vermilion, indigo and gold.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="land">
+  <div id="view"><canvas id="gl"></canvas><div id="speed"></div>
+    <div id="hud" hidden><div id="timer"></div><div id="plates"></div><div id="pops"></div><div id="off"></div><div id="combo"></div></div>
+    <div id="khint" hidden></div>
+    <div id="boss" hidden><b>龍神</b><u><i></i></u></div><div id="warn" hidden></div><div id="replay" hidden><b>とどめの一撃</b><span>押すと飛ばす</span></div>
+    <div id="cut" hidden><i></i><img alt=""><p></p><b></b></div>
+    <div id="banner"></div>
+    <button id="pauseB" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path d="M7 4h3.6v16H7zM13.4 4H17v16h-3.6z"/></svg></button>
+  </div>
+  <div id="pad" hidden></div>
+  <div id="ui"></div>
+  <div id="boot"><h1>天空祭<br>ブレイカーズ</h1><div id="bar"><i></i></div><p id="bootT">祭りの準備中</p></div>
+</div>
+<script>
+{
+  const list = ['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', 'js/model.js', 'js/chars2.js', 'js/chars3.js', 'js/prog.js', 'js/anim.js', 'js/moves.js', 'js/fx.js', 'js/stage.js', 'js/audio.js', 'js/fighter.js', 'js/battle.js', 'js/moves2.js', 'js/ai.js', 'js/moves3.js', 'js/extra.js', 'js/ui.js', 'js/main.js'];
+  const bar = document.querySelector('#bar i'), say = document.getElementById('bootT');
+  const load = i => {
+    bar.style.width = (i / (list.length + 1) * 100) + '%'; if (i >= list.length) { G.boot().catch(e => { console.error(e); say.textContent = '起動できませんでした。お使いのブラウザで3D表示(WebGL)が使えるか確認してください。'; }); return; }
+    const s = document.createElement('script'); s.src = list[i]; s.onload = () => load(i + 1);
+    s.onerror = () => { if (i === 0 && !list.alt) { list.alt = 1; list[0] = 'https://unpkg.com/three@0.159.0/build/three.min.js'; load(0); } else say.textContent = '読み込みに失敗しました。通信状況を確認して、もう一度開いてください。'; };
+    document.body.append(s);
+  };
+  load(0);
+}
+</script>
+</body>
+</html>
