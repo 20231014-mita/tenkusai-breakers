@@ -20,4 +20,3 @@
 
 - 曲: すべてオリジナル。演奏の音色に [FluidR3 GM](https://packages.debian.org/fluid-soundfont-gm) (Copyright © 2000-2002, 2008 Frank Wen, MIT License) を使用
 - 効果音: プログラムで合成したオリジナル (一部の打楽器の音色は FluidR3 GM)
-- 掛け声: HTS Voice "Mei" (Copyright © 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) で合成し、高さや声質を加工

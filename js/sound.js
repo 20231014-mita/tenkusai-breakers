@@ -1,5 +1,5 @@
 'use strict';
-/* 収録音源の再生: 楽器の音で編曲した曲、重ね作りの効果音、掛け声。
+/* 収録音源の再生: 楽器の音で編曲した曲、重ね作りの効果音。
    読みこめないときは audio.js のその場合成で必ず鳴らし、止まったら自分で直す */
 {
   const live = { init: SND.init, setVol: SND.setVol, play: SND.play, stop: SND.stop, fx: SND.fx, mv: SND.mv, voice: SND.voice };
@@ -8,7 +8,7 @@
   Object.assign(SND, {
     raw: {}, pcm: {}, busy: {}, want: null, src: null, node: 0, bad2: 0, rr: {}, fixes: 0, lvl: 1,
     /* --- 読みこみ --- */
-    async get(n) { /* n: se, vo, bgm_x */
+    async get(n) { /* n: se, bgm_x */
       if (this.pcm[n]) return this.pcm[n]; if (this.busy[n]) return this.busy[n];
       return this.busy[n] = (async () => {
         try {
@@ -19,7 +19,7 @@
         } catch (e) { console.warn('sound', n, e); return null; } finally { delete this.busy[n]; }
       })();
     },
-    async preload() { await this.get('se'); await this.get('bgm_menu'); await this.get('vo'); for (const k in M.songs) { const n = 'bgm_' + k; if (!this.raw[n]) try { const r = await fetch('audio/' + n + '.mp3'); if (r.ok) this.raw[n] = await r.arrayBuffer(); } catch (e) { } } },
+    async preload() { await this.get('se'); await this.get('bgm_menu'); for (const k in M.songs) { const n = 'bgm_' + k; if (!this.raw[n]) try { const r = await fetch('audio/' + n + '.mp3'); if (r.ok) this.raw[n] = await r.arrayBuffer(); } catch (e) { } } },
     /* --- 音の出口 --- */
     build() {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const old = this.ac; this.ac = null; if (old) { try { old.onstatechange = null; clearInterval(this.tm); old.close().catch(() => { }); } catch (e) { } }
@@ -71,11 +71,8 @@
       if (!this.ok()) return; if (!this.pcm.se) { live.mv.call(this, m); return; } const now = this.ac.currentTime; if (now - (this.lm ?? -1) < .03) return; this.lm = now; const h = hash(m.n), a = (h % 97) / 97, big = m.big || m.heavy, sp = m.id.endsWith('sp'), L = M.se[big ? 'swingB' : 'swing'];
       this.shot('se', L[(h >>> 5) % L.length], big ? 1 : .9, (big ? .84 : .88) + a * .34 + rnd(-.02, .02)); if (!big && !sp) return; const K = M.se['m_' + m.el] || M.se.m_slash; this.shot('se', K[(h >>> 9) % K.length], sp ? 1 : .6, .86 + ((h >>> 3) % 89) / 89 * .32);
     },
-    /* 掛け声: 必殺技は半分ほど技名、残りは短い声。同じ人の声は重ねない */
-    voice(k, t, id) {
-      if (!this.ok() || !G.opt.vo) return; if (!this.pcm.vo) { live.voice.call(this, k, t); return; } const now = this.ac.currentTime, V = this.vs || (this.vs = {}), P = V[k], pr = { atk: 1, sp: 2, hurt: 2, win: 3, ko: 4, fin: 5 }[t]; if (P && now < P.end && P.ac === this.ac) { if (pr <= P.pr) return; try { P.g.gain.setTargetAtTime(0, now, .02); } catch (e) { } }
-      if (pr < 3 && now - (this.lv ?? -1) < .1) return; let n = k + '_' + t; if (t === 'sp') { const i = ['nsp', 'ssp', 'usp', 'dsp'].indexOf(id); n = i >= 0 && Math.random() < .55 ? k + '_s' + i : k + '_atk' + (Math.random() * 3 | 0); } else if (t === 'atk') n += Math.random() * 3 | 0; else if (t === 'hurt') n += Math.random() * 2 | 0; const e = M.vo[n]; if (!e) return; this.lv = now; const s = this.shot('vo', e[0], t === 'fin' || t === 'win' ? 1 : .8, rnd(.98, 1.03)); if (s) V[k] = { g: s.g, end: now + e[0][1], pr, ac: this.ac }; if (t === 'fin') this.dip(.45, 1.3);
-    }
+    /* 掛け声は使わない(曲と効果音だけ) */
+    voice() { }
   });
   for (const n of ['init', 'fx', 'mv', 'voice', 'play', 'stop', 'watch', 'wake', 'setVol']) { const f = SND[n]; SND[n] = function (...a) { try { return f.apply(this, a); } catch (e) { this.err = n + ' ' + a[0] + ' ' + e.message; if (!this.bad) { this.bad = 1; console.error(e); } } }; }
   SND.preload(); setInterval(() => SND.watch(), 1000);
