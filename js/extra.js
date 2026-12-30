@@ -24,7 +24,7 @@ class Dragon {
     if (this.inv > 0 || this.dead || this.lt === B.t && this.la === at) return false; this.lt = B.t; this.la = at; const m = this.weak > 0 ? 2 : 1, d = h.d * (at.dm || 1) * m; this.hp -= d; if (at.stat) at.stat.dmg += d; this.flash = 1; B.addG(at, d * .8); if (!h.noLag) at.hitlag = Math.max(at.hitlag, Math.min(14, 4 + d * .35)); if (at.comboT > 0 && at.cv === this) at.combo++; else at.combo = 1; at.cv = this; at.comboT = 70; const x = h.x ?? this.x, y = h.y ?? this.c; FX.hit(x, y, h.el, h.d * m, Math.atan2(y - this.c + .3, x - this.x + .1)); B.evt.push([x, y, h.el, d, 0]); SND.fx(h.el === 'burst' ? 'burst' : h.el, .9); if (m > 1) { SND.fx('big', .6); B.shake(.12); } G.buzz(14);
     if (this.hp <= 0) this.die(at); else if (!this.rage && this.hp < this.max / 2) { this.rage = 1; this.go('roar'); } return true;
   }
-  die(at) { this.dead = 1; this.dt = 0; this.by = at; this.inv = 9999; B.slow = .3; B.slowT = 40; SND.stop(); SND.fx('ko'); HUD.banner('龍神 撃破!', 'end'); for (const p of B.proj) p.dead = 1; for (const f of B.fs) f.inv = 9999; }
+  die(at) { this.dead = 1; this.dt = 0; this.by = at; this.inv = 9999; B.slow = .3; B.slowT = 40; SND.level(.4); SND.fx('ko'); HUD.banner('龍神 撃破!', 'end'); for (const p of B.proj) p.dead = 1; for (const f of B.fs) f.inv = 9999; }
   go(m) { this.mode = m; this.pt = 0; this.last = m; }
   prey() { return B.near(this, this.x, 2) || { x: 0, y: 0, cy: 1 }; }
   mv(x, y, k) { this.x += (x - this.x) * k; this.c += (y - this.c) * k; }

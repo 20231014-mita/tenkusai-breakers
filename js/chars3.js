@@ -90,4 +90,4 @@ Object.assign(CHARS, {
   }
 });
 /* 拍: 音楽が鳴っていれば実際の曲に、なければ同じ速さで */
-const beat = () => { const q = SND.so, a = SND.ac; if (a && a.state === 'running' && SND.cur && q && B.slow === 1) { const b = (q.i - (q.t - a.currentTime) / q.st) / 4; return ((b % 1) + 1) % 1; } const bpm = B.stage ? SND.SONGS['s' + B.stage.def.music].bpm : 150; return (B.t * bpm / 3600) % 1; };
+const beat = () => { const q = B.slow === 1 ? SND.beat() : null; if (q !== null) return q; const bpm = B.stage ? SND.SONGS['s' + B.stage.def.music].bpm : 150; return (B.t * bpm / 3600) % 1; };

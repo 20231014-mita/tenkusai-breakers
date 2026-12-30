@@ -28,7 +28,7 @@
 </div>
 <script>
 {
-  const list = ['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', 'js/model.js', 'js/chars2.js', 'js/chars3.js', 'js/prog.js', 'js/anim.js', 'js/moves.js', 'js/fx.js', 'js/stage.js', 'js/audio.js', 'js/fighter.js', 'js/battle.js', 'js/moves2.js', 'js/ai.js', 'js/moves3.js', 'js/extra.js', 'js/ui.js', 'js/main.js'];
+  const list = ['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js', 'js/model.js', 'js/chars2.js', 'js/chars3.js', 'js/prog.js', 'js/anim.js', 'js/moves.js', 'js/fx.js', 'js/stage.js', 'js/audio.js', 'js/soundmap.js', 'js/sound.js', 'js/fighter.js', 'js/battle.js', 'js/moves2.js', 'js/ai.js', 'js/moves3.js', 'js/extra.js', 'js/ui.js', 'js/main.js'];
   const bar = document.querySelector('#bar i'), say = document.getElementById('bootT');
   const load = i => {
     bar.style.width = (i / (list.length + 1) * 100) + '%'; if (i >= list.length) { G.boot().catch(e => { console.error(e); say.textContent = '起動できませんでした。お使いのブラウザで3D表示(WebGL)が使えるか確認してください。'; }); return; }

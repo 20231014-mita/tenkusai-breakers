@@ -36,7 +36,7 @@ class Fighter {
   /* --- 行動 --- */
   startMove(id, keep) {
     const m = MOVES[this.key][id]; if (!m) return; const xs = m.limit && this.used[id]; if (xs) return false; if (m.limit) this.used[id] = 1; this.st = 'atk'; this.sf = 0; this.mv = m; this.mf = 0; this.hitset = {}; this.charge = 0; this.charging = false; this.landed = 0; this.gm = 1; this.air0 = !this.ground; this.trOn = 0; this.crossT = 0;
-    this.an.play(id, keep ? 2 : 3); this.zip = null; SND.mv(m); if (this.def.onMove) this.def.onMove(this, m); if (m.big || m.heavy) SND.voice(this.key, 'atk'); else if (m.id.endsWith('sp') && rnd() < .5) SND.voice(this.key, 'sp'); if (m.inv) this.inv = Math.max(this.inv, m.inv[1]); this.neu = Math.abs(this.inp.x) < .35 && Math.abs(this.inp.y) < .35; if (B.cfg.training && this.kind === 'human' && !keep) B.pop(this, m.n, '#ffffff'); return true;
+    this.an.play(id, keep ? 2 : 3); this.zip = null; SND.mv(m); if (this.def.onMove) this.def.onMove(this, m); if (m.big || m.heavy) SND.voice(this.key, 'atk'); else if (m.id.endsWith('sp') && rnd() < .5) SND.voice(this.key, 'sp', m.id); if (m.inv) this.inv = Math.max(this.inv, m.inv[1]); this.neu = Math.abs(this.inp.x) < .35 && Math.abs(this.inp.y) < .35; if (B.cfg.training && this.kind === 'human' && !keep) B.pop(this, m.n, '#ffffff'); return true;
   }
   /* 攻撃アシスト: 向きを入れずに攻撃したとき、近い相手の方向の技を選ぶ */
   aim() {
