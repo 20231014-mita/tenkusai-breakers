@@ -1,6 +1,6 @@
 'use strict';
 const G = {
-  state: 'boot', port: false, rot: false, paused: false, padH: 0, faces: {}, thumbs: {}, stageKey: 'yashiro', mode: 'vs', dum: '', rule: { mode: 'stock', stocks: 3, time: 3, items: true, haz: true }, opt: { bgm: .6, se: .8, q: 'auto', shake: 1, bs: 1, touch: 'auto', vib: 1, flick: 1, tapj: 0, vo: 1, rep: 1 },
+  state: 'boot', port: false, rot: false, paused: false, padH: 0, faces: {}, thumbs: {}, stageKey: 'yashiro', mode: 'vs', dum: '', rule: { mode: 'stock', stocks: 3, time: 3, items: true, haz: true }, opt: { bgm: .6, se: .8, q: 'auto', shake: 1, bs: 1, touch: 'auto', vib: 1, flick: 1, tapj: 0, vo: 1, rep: 1, assist: 1 },
   sel: { act: 0, diff: 1, slots: [{ kind: 'human', char: 'hayate', pal: 0, lv: 5 }, { kind: 'cpu', char: 'kagura', pal: 0, lv: 3 }, { kind: 'none', char: 'gourai', pal: 0, lv: 3 }, { kind: 'none', char: 'hibana', pal: 0, lv: 3 }] },
   save() { try { localStorage.setItem('tenkusai1', JSON.stringify({ o: this.opt, r: this.rule, s: this.sel, k: this.stageKey })); } catch (e) { } },
   loadS() { try { const d = JSON.parse(localStorage.getItem('tenkusai1')); if (d) { Object.assign(this.opt, d.o); Object.assign(this.rule, d.r); if (d.s && d.s.slots && d.s.slots.every(s => CHARS[s.char])) { Object.assign(this.sel, d.s); this.sel.act = 0; } if (STAGES[d.k]) this.stageKey = d.k; } } catch (e) { } },

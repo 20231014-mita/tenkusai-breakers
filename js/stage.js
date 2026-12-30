@@ -41,7 +41,7 @@ const STAGES = {
 
 class Stage {
   constructor(scene, key, sun, hemi) {
-    const d = this.def = STAGES[key]; this.key = key; this.scene = scene; this.g = new THREE.Group(); scene.add(this.g); this.t = 0; this.w = d.w; this.depth = 3.2; this.blast = { l: -d.w - 14.5, r: d.w + 14.5, t: 20, b: -13.5 };
+    const d = this.def = STAGES[key]; this.key = key; this.scene = scene; this.g = new THREE.Group(); scene.add(this.g); this.t = 0; this.w = d.w; this.depth = 3.2; this.blast = { l: -d.w - 20, r: d.w + 20, t: 26, b: -17.5 };
     this.plats = d.plats.map(p => ({ ...p, bx: p.x, by: p.y, vx: 0, vy: 0 })); this.fogC = new THREE.Color(d.fog); scene.fog = new THREE.Fog(d.fog, 34, 150);
     sun.color.set(d.light[0]); sun.intensity = d.light[1]; this.sun = sun; this.sunDir = V3(...d.light[2]); hemi.color.set(d.hemi[0]); hemi.groundColor.set(d.hemi[1]); hemi.intensity = d.hemi[2];
     FX.mat.uniforms.gain.value = key === 'takase' ? .55 : key === 'yashiro' ? .8 : 1; this.sky(); this.clouds(); this[key](); this.platMeshes();

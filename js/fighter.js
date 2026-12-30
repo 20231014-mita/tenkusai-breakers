@@ -19,16 +19,16 @@ class Fighter {
   /* 技の出しやすさ: はじき入力・スワイプ・先行入力の向きを覚える */
   easy(inp) {
     const o = this.old, ax = Math.abs(inp.x), ay = Math.abs(inp.y); this.nx = ax < .35 || inp.x * o.x < 0 ? 0 : (this.nx ?? 0) + 1; this.ny = ay < .35 || inp.y * o.y < 0 ? 0 : (this.ny ?? 0) + 1; this.fl = (this.fl ?? 99) + 1;
-    const h = ax > .75 && !(Math.abs(o.x) > .75 && o.x * inp.x > 0) && this.nx <= 4 && ax >= ay, v = ay > .7 && !(Math.abs(o.y) > .7 && o.y * inp.y > 0) && this.ny <= 4 && ay > ax; if (h || v) { if (inp.ana) { this.fl = 0; this.fd = h ? [Math.sign(inp.x), 0] : [0, Math.sign(inp.y)]; } if (v && inp.y > 0 && G.opt.tapj) this.buf.jump = 0; }
-    if (this.buf.atk === 0) this.af = G.opt.flick && this.fl <= 6 ? this.fd : null; if ((inp.px || inp.py) && !(o.px || o.py)) { this.buf.sp = 0; this.cp = [inp.px, inp.py]; } else if (this.buf.sp === 0) this.cp = null;
+    const h = ax > .75 && !(Math.abs(o.x) > .75 && o.x * inp.x > 0) && this.nx <= 7 && ax >= ay, v = ay > .7 && !(Math.abs(o.y) > .7 && o.y * inp.y > 0) && this.ny <= 7 && ay > ax; if (h || v) { if (inp.ana) { this.fl = 0; this.fd = h ? [Math.sign(inp.x), 0] : [0, Math.sign(inp.y)]; } if (v && inp.y > 0 && G.opt.tapj) this.buf.jump = 0; }
+    if (this.buf.atk === 0) this.af = G.opt.flick && this.fl <= 9 ? this.fd : null; if ((inp.px || inp.py) && !(o.px || o.py)) { this.buf.sp = 0; this.cp = [inp.px, inp.py]; } else if (this.buf.sp === 0) this.cp = null;
   }
   /* 出はじめだけ、遅れて入った向きに技を差しかえる */
   late() {
     const id = this.mv.id, f = this.mf, I = this.inp; if (Object.keys(this.hitset).length || this.conv) return false; const no = !['fs', 'us', 'ds', 'usp', 'dspHit'].includes(id);
-    if (f <= 6 && no && this.buf.str === 0 && this.cs && !id.endsWith('sp')) { this.conv = 1; this.buf.str = 99; this.attack('str'); return true; }
-    if (f <= 6 && no && this.buf.sp === 0 && this.cp && id.endsWith('sp')) { this.conv = 1; this.buf.sp = 99; this.used.ssp = 0; this.gm = 1; this.attack('sp'); return true; }
-    if (f <= 3 && this.ground && G.opt.flick && this.fl === 0 && ['jab1', 'ftilt', 'utilt', 'dtilt'].includes(id)) { this.conv = 1; this.cs = this.fd; this.via = 1; this.attack('str'); return true; }
-    if (f <= 3 && this.neu && Math.max(Math.abs(I.x), Math.abs(I.y)) > .5) { if (id === 'nsp') { this.conv = 1; this.attack('sp'); return true; } if (id === 'jab1' && this.ground || id === 'nair' && Math.abs(I.y) > .5) { this.conv = 1; this.attack('atk'); return true; } } return false;
+    if (f <= 8 && no && this.buf.str === 0 && this.cs && !id.endsWith('sp')) { this.conv = 1; this.buf.str = 99; this.attack('str'); return true; }
+    if (f <= 8 && no && this.buf.sp === 0 && this.cp && id.endsWith('sp')) { this.conv = 1; this.buf.sp = 99; this.used.ssp = 0; this.gm = 1; this.attack('sp'); return true; }
+    if (f <= 5 && this.ground && G.opt.flick && this.fl === 0 && ['jab1', 'ftilt', 'utilt', 'dtilt'].includes(id)) { this.conv = 1; this.cs = this.fd; this.via = 1; this.attack('str'); return true; }
+    if (f <= 5 && this.neu && Math.max(Math.abs(I.x), Math.abs(I.y)) > .5) { if (id === 'nsp') { this.conv = 1; this.attack('sp'); return true; } if (id === 'jab1' && this.ground || id === 'nair' && Math.abs(I.y) > .5) { this.conv = 1; this.attack('atk'); return true; } } return false;
   }
   hit6(b, n = 7) { if (this.buf[b] <= n) { this.buf[b] = 99; return true; } return false; }
   get ix() { return Math.abs(this.inp.x) > .25 ? this.inp.x : 0; }
@@ -38,7 +38,18 @@ class Fighter {
     const m = MOVES[this.key][id]; if (!m) return; const xs = m.limit && this.used[id]; if (xs) return false; if (m.limit) this.used[id] = 1; this.st = 'atk'; this.sf = 0; this.mv = m; this.mf = 0; this.hitset = {}; this.charge = 0; this.charging = false; this.landed = 0; this.gm = 1; this.air0 = !this.ground; this.trOn = 0; this.crossT = 0;
     this.an.play(id, keep ? 2 : 3); this.zip = null; SND.mv(m); if (this.def.onMove) this.def.onMove(this, m); if (m.big || m.heavy) SND.voice(this.key, 'atk'); else if (m.id.endsWith('sp') && rnd() < .5) SND.voice(this.key, 'sp'); if (m.inv) this.inv = Math.max(this.inv, m.inv[1]); this.neu = Math.abs(this.inp.x) < .35 && Math.abs(this.inp.y) < .35; if (B.cfg.training && this.kind === 'human' && !keep) B.pop(this, m.n, '#ffffff'); return true;
   }
+  /* 攻撃アシスト: 向きを入れずに攻撃したとき、近い相手の方向の技を選ぶ */
+  aim() {
+    if (this.ai || !G.opt.assist || Math.max(Math.abs(this.inp.x), Math.abs(this.inp.y)) > .35 || this.cs || this.af) return null; let b = null, m = 3; for (const e of B.tg()) { if (e === this || e.out || e.inv > 40) continue; const d = Math.hypot(e.x - this.x, (e.cy ?? e.y) - this.cy); if (d < m) { m = d; b = e; } } if (!b) return null;
+    const dx = b.x - this.x, dy = (b.cy ?? b.y) - this.cy, ax = Math.abs(dx); if (this.ground) { if (ax > .15) this.face = Math.sign(dx); return dy > 1.25 && ax < 1.5 ? 'utilt' : null; } if (dy > 1.1 && ax < 1.6) return 'uair'; if (dy < -1.1 && ax < 1 && Math.abs(this.x) < B.stage.w) return 'dair'; return ax < .5 ? 'nair' : dx * this.face > 0 ? 'fair' : 'bair';
+  }
+  /* 当たったあとは、跳ぶ・強攻撃・必殺技へすぐつなげられる */
+  chain(m) {
+    if (m.big || m.id.endsWith('sp') || this.mf < m.hits[0][0] || !Object.keys(this.hitset).some(k => k !== 'wl')) return false; if (this.gauge >= 100 && this.hit6('fin', 45)) { this.final(); return true; }
+    if (this.buf.sp <= 14) { this.buf.sp = 99; this.conv = 1; const o = this.mv; this.attack('sp'); if (this.mv !== o) return true; } if (this.ground && this.buf.str <= 14) { this.buf.str = 99; this.conv = 1; this.attack('str'); return true; } if (this.buf.jump <= 12) { if (this.ground) { this.buf.jump = 99; this.set('squat', 'squat', 2); return true; } if (this.jumps > 0) { this.buf.jump = 99; this.djump(); return true; } } return false;
+  }
   attack(kind) {
+    if (kind === 'atk') { const g = this.aim(); if (g) return this.startMove(g); }
     let I = this.inp; this.via = this.via === 1 ? 2 : 0; if (kind === 'sp' && this.cp) { I = { x: this.cp[0], y: this.cp[1] }; this.cp = null; } if (kind === 'atk' && this.af) { if (this.ground) { this.cs = this.af; kind = 'str'; this.via = 2; } this.af = null; }
     const ax = Math.abs(I.x), up = kind === 'sp' ? I.y > .42 && I.y > ax * .6 : I.y > .5 && I.y > ax * .8, dn = I.y < -.5 && -I.y > ax * .8;
     if (kind === 'sp') { if (up) { if (this.usedUp) return; if (Math.abs(I.x) > .25) this.face = Math.sign(I.x); this.usedUp = !this.ground; return this.startMove('usp'); } if (dn) return this.startMove('dsp'); if (ax > .4) { this.face = Math.sign(I.x); if (this.startMove('ssp') !== false) return; } return this.startMove('nsp'); }
@@ -54,8 +65,8 @@ class Fighter {
   acts() { /* 動ける時の共通入力 true=行動した */
     const g = this.ground; if (this.gauge >= 100 && this.hit6('fin', 45)) { this.final(); return true; }
     if (g && (this.hit6('grab', 5) || (this.inp.sh && this.hit6('atk', 4)))) { if (this.ix) this.face = Math.sign(this.ix); this.set('grab', 'grab', 3); this.snd('swing', .7); return true; }
-    if (this.buf.sp <= 10) { this.buf.sp = 99; this.conv = 0; this.attack('sp'); if (this.st === 'atk') return true; } if (this.buf.str <= 10) { this.buf.str = 99; this.conv = 0; this.attack('str'); if (this.st === 'atk') return true; } if (this.buf.atk <= 10) { this.buf.atk = 99; this.conv = 0; this.attack('atk'); if (this.st === 'atk') return true; }
-    if (this.buf.jump <= 9) { if (g) { this.buf.jump = 99; this.set('squat', 'squat', 2); return true; } if (this.jumps > 0) { this.buf.jump = 99; this.djump(); return true; } }
+    if (this.buf.sp <= 14) { this.buf.sp = 99; this.conv = 0; this.attack('sp'); if (this.st === 'atk') return true; } if (this.buf.str <= 14) { this.buf.str = 99; this.conv = 0; this.attack('str'); if (this.st === 'atk') return true; } if (this.buf.atk <= 14) { this.buf.atk = 99; this.conv = 0; this.attack('atk'); if (this.st === 'atk') return true; }
+    if (this.buf.jump <= 12) { if (g) { this.buf.jump = 99; this.set('squat', 'squat', 2); return true; } if (this.jumps > 0) { this.buf.jump = 99; this.djump(); return true; } }
     if (g && this.inp.sh && this.shield > 3) { this.set('shield', 'shield', 4); this.shT = 0; this.snd('guard', .6); return true; } if (!g && this.buf.sh <= 4 && !this.adUsed) { this.buf.sh = 99; this.adUsed = 1; this.set('airdodge', 'airdodge', 3); this.inv = 24; const m = Math.hypot(this.inp.x, this.inp.y); if (m > .4) { this.vx = this.inp.x / m * .23; this.vy = this.inp.y / m * .2; this.dodgeDir = 1; } else { this.dodgeDir = 0; this.vy = Math.max(this.vy, -.05); } this.snd('dodge'); return true; } return false;
   }
   final() { this.gauge = 0; this.nFin++; SND.voice(this.key, 'fin'); this.set('final', 'final', 4); this.inv = FINALS[this.key].dur; this.vx = 0; this.vy = 0; this.hitset = {}; B.cutin(this); }
@@ -123,7 +134,7 @@ class Fighter {
     if (!this.ai && this.late()) return; const m = this.mv; if (m.ch && this.mf === m.ch && this.charge < 60 && (this.inp.str || this.inp.sp && m.id === 'nsp' || this.inp.atk && (this.charge > 0 || this.via === 2) || this.inp.sx || this.inp.sy) && this.ground) { this.charge++; this.fric(.02); this.an.t = this.mf; if (this.charge % 6 === 0) { this.flash = .35; this.flashC = [1, .85, .4]; const a = rnd(6.28); FX.add({ x: this.x + Math.cos(a) * 1.2, y: this.cy + Math.sin(a) * 1.2, t: 3, al: 1, vx: -Math.cos(a) * .08, vy: -Math.sin(a) * .08, c: 0xffd86a, s0: .07, s1: .02, l: 14, d: 1 }); } this.chg = 1; return; } if (this.chg) { this.an.t = this.mf; this.chg = 0; }
     this.mf++; const f = this.mf; if (m.ev && m.ev[f]) m.ev[f](this); if (this.ground) { if (!(m.after && f >= m.after[0] && f <= m.after[1])) this.fric(m.id === 'dash' ? .007 : .013); } else if (!m.after || f > m.after[1]) this.drift(m.drift ?? (m.id[1] === 's' ? .45 : .9));
     if (!this.ground && this.dn < 3 && this.vy < .03 && !this.ff && !m.after && !m.helpless && !m.ev) { this.ff = 1; this.vy = -this.ph.fall * 1.5; }
-    if (m.next && f >= 4 && this.buf.atk <= 6 && f >= m.win) { const h = m.hits[0]; this.buf.atk = 99; this.startMove(m.next, 1); return; } if (m.after && f >= m.after[0] && f <= m.after[1] && f % 2 === 0) { FX.add({ x: this.x - this.face * .4, y: this.y + rnd(.2, 1.5), t: 3, vx: -this.face * .05, al: 1, c: FX.C[m.el][1], s0: .09, s1: .02, l: 14, st: 2 }); }
+    if (this.chain(m)) return; if (m.next && f >= 4 && (this.buf.atk <= 10 || !this.ai && this.inp.atk && f >= m.win + 2) && f >= m.win) { const h = m.hits[0]; this.buf.atk = 99; this.startMove(m.next, 1); return; } if (m.after && f >= m.after[0] && f <= m.after[1] && f % 2 === 0) { FX.add({ x: this.x - this.face * .4, y: this.y + rnd(.2, 1.5), t: 3, vx: -this.face * .05, al: 1, c: FX.C[m.el][1], s0: .09, s1: .02, l: 14, st: 2 }); }
     if (this.landed) { this.landed = 0; if (m.helpless) { if (f > 14) { this.startLag(16); return; } } else if (m.id.endsWith('air')) { this.startLag(m.land); return; } }
     if (f >= m.dur) { if (this.ground) { this.set('idle', 'idle', 6); } else if (m.helpless) this.set('helpless', 'helpless', 8); else { this.set('air', 'fall', 9); } }
   }
